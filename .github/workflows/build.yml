@@ -21,13 +21,26 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /usr/local/vitasdk
-          key: vitasdk-softfp-v3
+          key: vitasdk-softfp-v4
+
+      - name: Comprobar VitaSDK restaurado
+        id: vitasdk-check
+        run: |
+          if [ -x /usr/local/vitasdk/bin/arm-vita-eabi-gcc ] && [ -f /usr/local/vitasdk/share/vita.cmake ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "Cache de VitaSDK incompleta o ausente: se reinstala."
+          fi
 
       - name: Instalar VitaSDK-softfp con vdpm
-        if: steps.vitasdk-cache.outputs.cache-hit != 'true'
+        if: steps.vitasdk-check.outputs.ok != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          sudo rm -rf /usr/local/vitasdk
+          sudo mkdir -p /usr/local/vitasdk
+          sudo chown -R "$(id -u):$(id -g)" /usr/local/vitasdk
           git clone --depth 1 https://github.com/vitasdk-softfp/vdpm "$RUNNER_TEMP/vdpm"
           cd "$RUNNER_TEMP/vdpm"
           export VITASDK=/usr/local/vitasdk
