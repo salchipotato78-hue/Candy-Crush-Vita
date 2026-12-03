@@ -83,7 +83,8 @@ clock_t clock_soloader(void) {
 }
 
 int sigaction(int signum, const struct sigaction * act, struct sigaction * oldact) {
-    l_warn("sigaction(%i, ...): not implemented", signum);
+    l_warn("sigaction(%i, handler=%p): not implemented", signum,
+           act ? (void *)act->sa_handler : NULL);
     return 0;
 }
 
