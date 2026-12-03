@@ -30,6 +30,7 @@ typedef void (*fn_void)(JNIEnvPtr, JObj);
 typedef void (*fn_int1)(JNIEnvPtr, JObj, int32_t);
 typedef void (*fn_int2)(JNIEnvPtr, JObj, int32_t, int32_t);
 typedef void (*fn_step)(JNIEnvPtr, JObj, float);
+typedef int32_t (*fn_onload)(JavaVM *, void *);
 typedef void (*fn_touch)(JNIEnvPtr, JObj, int32_t, int32_t, int32_t, int32_t);
 
 #define ANDROID_ACTION_DOWN 0
@@ -78,6 +79,17 @@ int candy_init(so_module *mod, const char *data_dir, const char *save_file) {
         return -1;
 
     g_env = &jni; /* JNIEnv de FalsoJNI, inicializado en soloader_init_all() */
+
+    /* JNI_OnLoad guarda el JavaVM* en una global del .so (0x63ddf4). Sin esta
+     * llamada, create() dereferencia NULL en 0x2f8170 (data abort). */
+    fn_onload onload = (fn_onload)so_symbol(g_mod, "JNI_OnLoad");
+    if (onload) {
+        int32_t ver = onload(&jvm, NULL);
+        l_debug("JNI_OnLoad devolvió 0x%x", ver);
+    } else {
+        l_fatal("Falta JNI_OnLoad en libcandycrushsaga.so.");
+        return -1;
+    }
 
     p_create(g_env, g_app, 0, 0, 0);          /* PENDIENTE: valores reales de a/b/c */
     if (p_size)  p_size(g_env, g_app, 960, 544);

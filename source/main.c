@@ -19,17 +19,13 @@ int sceLibcHeapSize = 4 * 1024 * 1024;
 
 so_module so_mod;
 
-/* Keycodes Android de los botones usados por el combo de orientación. */
+/* Un solo botón para alternar horizontal/vertical: SELECT (AKEYCODE_BUTTON_SELECT). */
 #define ANDROID_ACTION_DOWN 0
 #define ANDROID_ACTION_UP   1
 #define ANDROID_ACTION_MOVE 2
 
-#define KC_L1     102
-#define KC_R1     103
-#define KC_START  108
-
-static int held_l1, held_r1, held_start;
-static int combo_latched;
+/* Un solo botón para alternar horizontal/vertical: SELECT (AKEYCODE_BUTTON_SELECT). */
+#define KC_ORIENTATION_TOGGLE 109
 
 int main() {
     soloader_init_all();
@@ -54,25 +50,12 @@ int main() {
 
 #ifndef NDK_PORT
 void controls_handler_key(int32_t keycode, ControlsAction action) {
-    int down = (action == CONTROLS_ACTION_DOWN);
-
-    switch (keycode) {
-        case KC_L1:    held_l1 = down;    break;
-        case KC_R1:    held_r1 = down;    break;
-        case KC_START: held_start = down; break;
-        default: break;
-    }
-
-    /* Combo L1+R1+START: se activa una vez por pulsación, no en cada frame. */
-    if (held_l1 && held_r1 && held_start) {
-        if (!combo_latched) {
-            combo_latched = 1;
+    /* Pulsar SELECT alterna la orientación. No se reenvía al juego. */
+    if (keycode == KC_ORIENTATION_TOGGLE) {
+        if (action == CONTROLS_ACTION_DOWN)
             candy_set_portrait(!candy_is_portrait());
-        }
-    } else {
-        combo_latched = 0;
+        return;
     }
-
     candy_key(keycode, (int32_t)action);
 }
 
