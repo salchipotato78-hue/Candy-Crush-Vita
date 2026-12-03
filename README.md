@@ -20,7 +20,7 @@ incluyen en este repositorio.
 ## Compilar
 
 ```sh
-git clone --recurse-submodules <url-de-este-repo>
+git clone <url-de-este-repo>
 cd candy-crush-vita
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
@@ -43,7 +43,8 @@ cmake --build build
 - [ ] Valores de `create`/`init`/`updateOrientation`, hoy 0 y 960x544.
 - [ ] Escalado vertical con glViewport o blit de la FBO; hoy sólo se pide al juego el cambio de tamaño.
 - [ ] Probar arranque, gráficos, audio y servidores de King en hardware (es build de 2014: puede no conectar).
-- [ ] Compilar y validar el workflow en GitHub Actions (no compilado aún).
+- [x] Dependencias (FalsoJNI, so_util, vitaGL) incluidas directamente en `lib/`, sin submódulos.
+- [ ] Compilar y validar el workflow en GitHub Actions (el primer intento falló por submódulos vacíos).
 
 ## Créditos
 
