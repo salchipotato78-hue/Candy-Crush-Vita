@@ -20,6 +20,10 @@ int sceLibcHeapSize = 4 * 1024 * 1024;
 so_module so_mod;
 
 /* Keycodes Android de los botones usados por el combo de orientación. */
+#define ANDROID_ACTION_DOWN 0
+#define ANDROID_ACTION_UP   1
+#define ANDROID_ACTION_MOVE 2
+
 #define KC_L1     102
 #define KC_R1     103
 #define KC_START  108
@@ -73,9 +77,15 @@ void controls_handler_key(int32_t keycode, ControlsAction action) {
 }
 
 void controls_handler_touch(int32_t id, float x, float y, ControlsAction action) {
-    /* TODO: en vertical, transformar x,y al espacio del juego (544x960) antes de
-     * pasarlos. Pendiente de verificar el escalado del viewport. */
-    (void)id; (void)x; (void)y; (void)action;
+    /* ControlsAction: UP=0, DOWN=1, MOVE=2 -> códigos Android que espera el nativo. */
+    int32_t a;
+    switch (action) {
+        case CONTROLS_ACTION_DOWN: a = ANDROID_ACTION_DOWN; break;
+        case CONTROLS_ACTION_UP:   a = ANDROID_ACTION_UP;   break;
+        default:                   a = ANDROID_ACTION_MOVE; break;
+    }
+    /* TODO vertical: transformar x,y al espacio del juego (544x960). */
+    candy_touch(id, a, (int32_t)x, (int32_t)y);
 }
 
 void controls_handler_analog(ControlsStickId which, float x, float y, ControlsAction action) {

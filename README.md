@@ -28,7 +28,7 @@ cmake --build build
 
 ## Controles
 
-- Táctil: arrastrar caramelos (pendiente, ver Estado).
+- Táctil: arrastrar caramelos.
 - Combo L1+R1+START: alterna horizontal y vertical (pendiente de verificar el escalado).
 
 ## Estado
@@ -38,8 +38,9 @@ cmake --build build
 - [x] Driver para `NativeApplication` (create, init, step, destroy).
 - [x] Stubs para los 36 símbolos que el `.so` importa y el loader no tenía.
 - [x] Combo L1+R1+START que cambia el modo, con el aviso al juego.
-- [ ] Firmas de las funciones JNI (verificar desensamblando).
-- [ ] Entrada táctil: `onTouchEvent` recibe MotionEvent; sin táctil el juego no se puede jugar.
+- [x] Firmas de las funciones JNI verificadas por desensamblado (ver docs/SYMBOLS.md). Quedan sin verificar los significados de `create`/`init`.
+- [x] Entrada táctil: `onTouchEvent(id, action, x, y)` con códigos Android; el handler de la base ya la conecta.
+- [ ] Valores de `create`/`init`/`updateOrientation`, hoy 0 y 960x544.
 - [ ] Escalado vertical con glViewport o blit de la FBO; hoy sólo se pide al juego el cambio de tamaño.
 - [ ] Probar arranque, gráficos, audio y servidores de King en hardware (es build de 2014: puede no conectar).
 - [ ] Compilar y validar el workflow en GitHub Actions (no compilado aún).
