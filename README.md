@@ -7,7 +7,7 @@ included in this repository.
 ## What do you need
 
 - Your own legal copy of Candy Crush v1.31.0
-- A PS Vita with Homwbrew (taiHEN, VitaShell) and with `kubridge.skprx` installed.
+- A PS Vita with Homwbrew (taiHEN, VitaShell) with `kubridge.skprx` installed.
   
 ## The game files
 
