@@ -66,8 +66,47 @@ void kuser_patch(void) {
 	}
 }
 
+/* ---- Probe de diagnóstico ----
+ * Función del .so en offset 0x1b1a8 (dirección 0x9830b1a8 con base 0x98000000):
+ * rellena un arreglo de 44 bytes y luego llama a través de la GOT de
+ * pthread_cond_signal (entrada en offset 0x630158). El crash ocurre justo ahí
+ * (blx r12 en 0x9830b248). El probe registra cada entrada y el estado de la GOT,
+ * y después ejecuta la función original sin cambiar su comportamiento. */
+#define PROBE_FUNC_OFF   0x1b1a8u
+#define PROBE_GOT_OFF    0x630158u
+#define PROBE_FIRST_WORD 0xe92d4070u   /* push {r4, r5, r6, lr} */
+
+static so_hook probe_hook;
+
+static uintptr_t probed_setup(uintptr_t r0, uintptr_t r1, uintptr_t r2, uintptr_t r3) {
+	uintptr_t lr = (uintptr_t)__builtin_return_address(0);
+	uintptr_t slot = so_mod.load_addr + PROBE_GOT_OFF;
+	uint32_t got_val = *(volatile uint32_t *)slot;
+	uint32_t got_deref = 0;
+	if (got_val & ~1u)
+		got_deref = *(volatile uint32_t *)(uintptr_t)(got_val & ~1u);
+	l_debug("[PROBE] setup(r0=0x%x) lr=0x%x base=0x%x GOT[0x%x]=0x%x [GOT]=0x%x",
+	        (unsigned)r0, (unsigned)lr, (unsigned)so_mod.load_addr,
+	        (unsigned)slot, (unsigned)got_val, (unsigned)got_deref);
+	uintptr_t ret = SO_CONTINUE(uintptr_t, probe_hook, r0, r1, r2, r3);
+	return ret;
+}
+
+static void probe_install(void) {
+	uintptr_t target = so_mod.load_addr + PROBE_FUNC_OFF;
+	uint32_t first = *(volatile uint32_t *)target;
+	if (first != PROBE_FIRST_WORD) {
+		l_debug("[PROBE] no instalado: 0x%x contiene 0x%x (esperado 0x%x)",
+		        (unsigned)target, (unsigned)first, (unsigned)PROBE_FIRST_WORD);
+		return;
+	}
+	probe_hook = hook_addr(target, (uintptr_t)probed_setup);
+	l_debug("[PROBE] instalado en 0x%x", (unsigned)target);
+}
+
 void so_patch(void) {
 	kuser_patch();
+	probe_install();
 	// Sample hook with symbol name
 	// hook_addr((uintptr_t)so_symbol(&so_mod, "_ZN6glitch2os7Printer5printEPKcz"), (uintptr_t)&hookedFunction);
 	// Or with offset
