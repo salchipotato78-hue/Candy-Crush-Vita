@@ -1,35 +1,36 @@
-# Candy Crush Saga – PS Vita port (en desarrollo)
+# Candy Crush Saga – PS Vita port 
 
-Port del APK de Candy Crush Saga (King, Android, binario nativo ARMv7 de 2014)
-a PS Vita mediante un loader de `.so` (so_util + FalsoJNI + vitaGL), el mismo
-patrón que el port de Sonic 1. El binario `.so` y los datos del juego **no** se
-incluyen en este repositorio.
+Port of Candy Crush (1.31.0 ARMv7 2014)
+to the PS Vita via a `.so` loader (so_util + FalsoJNI + vitaGL). The `.so` binary and the game data are **not**
+included in this repository.
 
-## Qué necesitas
+## What do you need
 
-- Tu propia copia legal del APK de Candy Crush Saga.
-- Un PS Vita con homebrew (taiHEN, VitaShell) y `kubridge.skprx` instalado.
-- Compilar con GitHub Actions (workflow `build.yml`) o VitaSDK-softfp en local.
+- Your own legal copy of Candy Crush v1.31.0
+- A PS Vita with Homwbrew (taiHEN, VitaShell) and with `kubridge.skprx` installed.
+  
+## The game files
 
-## Archivos del juego (no se suben al repo)
+An .apk file is basically a .zip so you can extract it and view its contents:
 
-1. Abre el APK con un explorador ZIP y extrae `lib/armeabi-v7a/libcandycrushsaga.so`.
-2. Copia la carpeta `assets/` del APK tal cual.
-3. En el Vita, colócalos en `ux0:data/candycrush/` (el `.so` como `libcandycrushsaga.so`).
+1. Extract the apk and copy `lib/armeabi-v7a/libcandycrushsaga.so` and copy it to any folder you have (for now)
+2. Do the same with the `assets/` folder of the APK.
+3. Copy them to the PS Vita via usb or ftp to `ux0:data/candycrush/` 
 
-## Compilar
+## Building
 
 ```sh
-git clone <url-de-este-repo>
+git clone https://github.com/salchipotato78-hue/Candy-Crush-Vita.git
 cd candy-crush-vita
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-## Controles
+## Controls
 
-- Táctil: arrastrar caramelos.
-- Combo L1+R1+START: alterna horizontal y vertical (pendiente de verificar el escalado).
+-Drag the screen to move the candies and navigate through the menus.
+
+-Pres **select** to switch between horizontal and vertical view.
 
 ## Estado
 
@@ -46,12 +47,12 @@ cmake --build build
 - [x] Dependencias (FalsoJNI, so_util, vitaGL) incluidas directamente en `lib/`, sin submódulos.
 - [ ] Compilar y validar el workflow en GitHub Actions (el primer intento falló por submódulos vacíos).
 
-## Créditos
+## Credits
 
-- Loader: solobop / soloader-boilerplate y so_util, de Volodymyr Atamanenko, basado en el trabajo de TheFloW.
-- FalsoJNI y vitaGL, de Rinnegatamante y colaboradores.
-- Candy Crush Saga © King. Este proyecto no está afiliado a King.
+- Loader: solobop / soloader-boilerplate and so_util, by Volodymyr Atamanenko, based on the work of TheFloW.
+- FalsoJNI y vitaGL, of Rinnegatamante and collaborators.
+- Candy Crush Saga © King. This project is not affiliated with King.
 
-## Licencia
+## License
 
-Ver `LICENSE` (heredada del template). El código de este port no incluye assets de King.
+See `LICENSE` for details.
