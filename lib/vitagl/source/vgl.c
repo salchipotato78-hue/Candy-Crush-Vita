@@ -854,5 +854,7 @@ void vglSetShaderCachePath(const char *path) {
 }
 
 void vglSetShaderAssociationPath(const char *path) {
-	shark_set_shader_association_path(path);
+	/* PATCH local: la vitashark de VitaSDK-softfp no exporta
+	 * shark_set_shader_association_path. Se deja como no-op para que enlace. */
+	(void)path;
 }
