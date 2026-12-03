@@ -1,4 +1,5 @@
 #include "utils/init.h"
+#include "utils/crashlog.h"
 #include "utils/glutil.h"
 #include "candy/driver.h"
 
@@ -28,6 +29,7 @@ so_module so_mod;
 #define KC_ORIENTATION_TOGGLE 109
 
 int main() {
+    crashlog_begin();
     soloader_init_all();
     gl_init();
 

@@ -108,6 +108,7 @@ set(SOURCES
     source/reimpl/sles.c
     source/reimpl/sys.c
     source/reimpl/time64.c
+    source/utils/crashlog.c
     source/utils/dialog.c
     source/utils/glutil.c
     source/utils/init.c

@@ -37,11 +37,24 @@ static jobject jni_getDeviceId(jmethodID id, va_list args) {
     return (jobject)NewStringUTF(NULL, "0000000000000000");
 }
 
+// Context.getPackageVersionName(): versión de la app (APP_INFO del core dump).
+static jobject jni_getPackageVersionName(jmethodID id, va_list args) {
+    return (jobject)NewStringUTF(NULL, "01.00");
+}
+
+// Métodos void: no tienen valor de retorno y su efecto no se necesita en la Vita.
+static void jni_voidNoop(jmethodID id, va_list args) {
+}
+
 NameToMethodID nameToMethodId[] = {
     { 200, "getHomeDirectory",              METHOD_TYPE_OBJECT },
     { 201, "getCacheDirectory",             METHOD_TYPE_OBJECT },
     { 202, "com/king/core/FileSystem/<init>", METHOD_TYPE_OBJECT },
     { 203, "getDeviceId",                   METHOD_TYPE_OBJECT },
+    { 204, "getPackageVersionName",         METHOD_TYPE_OBJECT },
+    { 205, "enable",                        METHOD_TYPE_VOID },
+    { 206, "setupPlatform",                 METHOD_TYPE_VOID },
+    { 207, "setAllowedOrientations",        METHOD_TYPE_VOID },
 };
 
 MethodsBoolean methodsBoolean[] = {};
@@ -56,9 +69,14 @@ MethodsObject methodsObject[] = {
     { 201, jni_getCacheDirectory },
     { 202, jni_newFileSystem },
     { 203, jni_getDeviceId },
+    { 204, jni_getPackageVersionName },
 };
 MethodsShort methodsShort[] = {};
-MethodsVoid methodsVoid[] = {};
+MethodsVoid methodsVoid[] = {
+    { 205, jni_voidNoop },
+    { 206, jni_voidNoop },
+    { 207, jni_voidNoop },
+};
 
 /*
  * JNI Fields
