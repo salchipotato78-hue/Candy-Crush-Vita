@@ -38,15 +38,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # vdpm aborta si /usr/local/vitasdk ya existe, así que el directorio
+          # no se crea antes: lo crea el propio bootstrap, con sudo.
           sudo rm -rf /usr/local/vitasdk
-          sudo mkdir -p /usr/local/vitasdk
-          sudo chown -R "$(id -u):$(id -g)" /usr/local/vitasdk
           git clone --depth 1 https://github.com/vitasdk-softfp/vdpm "$RUNNER_TEMP/vdpm"
           cd "$RUNNER_TEMP/vdpm"
-          export VITASDK=/usr/local/vitasdk
-          export PATH="$VITASDK/bin:$PATH"
-          ./bootstrap-vitasdk.sh
-          ./install-all.sh
+          sudo env VITASDK=/usr/local/vitasdk PATH="/usr/local/vitasdk/bin:$PATH" ./bootstrap-vitasdk.sh
+          sudo env VITASDK=/usr/local/vitasdk PATH="/usr/local/vitasdk/bin:$PATH" ./install-all.sh
+          # Devolver la propiedad al runner para que la caché y los pasos siguientes funcionen.
+          sudo chown -R "$(id -u):$(id -g)" /usr/local/vitasdk
 
       - name: Configurar entorno de VitaSDK
         run: |
