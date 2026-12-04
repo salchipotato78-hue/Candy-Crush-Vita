@@ -183,3 +183,9 @@ int fsync_soloader(int fd) {
     l_debug("fsync(%i): %i", fd, ret);
     return ret;
 }
+
+// lseek64 de Bionic (off64_t de 64 bits). Antes el juego lo enlazaba a ret0,
+// así que siempre devolvía 0 y no movía el cursor de lectura.
+int64_t lseek64_soloader(int fd, int64_t offset, int whence) {
+    return (int64_t)lseek(fd, (off_t)offset, whence);
+}
